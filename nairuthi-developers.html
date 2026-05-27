@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nairuthi Developers · Bellary — Crafting Landmarks Since 2010</title>
+<meta name="description" content="Nairuthi Developers, Bellary — 15+ years of trusted layout development. Flagship project CLR Smart City gated villa community and Delhi Public School, Kappagal Road." />
+<script src="https://cdn.tailwindcss.com"></script>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  html, body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: #020617; }
+  html { scroll-behavior: smooth; }
+  ::selection { background: #f59e0b; color: #020617; }
+  .fade-in { animation: fadeIn 0.6s ease both; }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(10px);} to { opacity:1; transform:none;} }
+</style>
+</head>
+<body class="bg-slate-950">
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect } = React;
+
+// ---- Inline SVG icon set (replaces lucide-react) ----
+const Icon = ({ d, size = 20, className = "", stroke = 2, children }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size}
+       viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round"
+       className={className}>
+    {children || <path d={d} />}
+  </svg>
+);
+const Menu = (p) => <Icon {...p}><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></Icon>;
+const X = (p) => <Icon {...p}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></Icon>;
+const MapPin = (p) => <Icon {...p}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></Icon>;
+const Phone = (p) => <Icon {...p}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z"/></Icon>;
+const Mail = (p) => <Icon {...p}><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></Icon>;
+const Building2 = (p) => <Icon {...p}><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v8h4"/><path d="M18 9h2a2 2 0 0 1 2 2v11h-4"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></Icon>;
+const Trees = (p) => <Icon {...p}><path d="M10 10v.2A3 3 0 0 1 8.9 16v0H5v0h0a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z"/><path d="M7 16v6"/><path d="M13 19h6"/><path d="M16 19a3 3 0 1 0 0-6 4 4 0 0 0-7-3 4 4 0 0 0-3 4"/></Icon>;
+const Home = (p) => <Icon {...p}><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></Icon>;
+const Compass = (p) => <Icon {...p}><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></Icon>;
+const Award = (p) => <Icon {...p}><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></Icon>;
+const Users = (p) => <Icon {...p}><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></Icon>;
+const Calendar = (p) => <Icon {...p}><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></Icon>;
+const ArrowRight = (p) => <Icon {...p}><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></Icon>;
+const PlayCircle = (p) => <Icon {...p}><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></Icon>;
+const ChevronRight = (p) => <Icon {...p}><polyline points="9 18 15 12 9 6"/></Icon>;
+const Facebook = (p) => <Icon {...p}><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></Icon>;
+const Instagram = (p) => <Icon {...p}><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></Icon>;
+const Youtube = (p) => <Icon {...p}><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></Icon>;
+const Linkedin = (p) => <Icon {...p}><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></Icon>;
+const CheckCircle2 = (p) => <Icon {...p}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></Icon>;
+const Send = (p) => <Icon {...p}><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></Icon>;
+
+function ContactRow({ icon: I, title, lines }) {
+  return (
+    <div className="flex items-start gap-4">
+      <div className="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center flex-shrink-0">
+        <I size={18} className="text-amber-400" />
+      </div>
+      <div>
+        <div className="text-white font-semibold">{title}</div>
+        {lines.map((l) => (<div key={l} className="text-slate-400 text-sm">{l}</div>))}
+      </div>
+    </div>
+  );
+}
+
+function Field({ label, value, onChange, type = "text", required }) {
+  return (
+    <div>
+      <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+        {label} {required && <span className="text-amber-400">*</span>}
+      </label>
+      <input type={type} value={value} onChange={(e) => onChange(e.target.value)} required={required}
+        className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-lg px-4 py-3 text-white outline-none transition" />
+    </div>
+  );
+}
+
+// === CONFIG ============================================================
+// 1) Paste the YouTube video ID below.
+//    e.g. for https://www.youtube.com/watch?v=AbCdEfGhIjK , the ID is "AbCdEfGhIjK"
+const FEATURED_VIDEO_ID = "rfzeSE5MQQ4"; // CLR Smart City walkthrough
+
+// 2) CUSTOM THUMBNAIL — override the auto-pulled YouTube thumbnail.
+//    Options:
+//      a) Remote image URL:  "https://example.com/my-image.jpg"
+//      b) Local image file:  drop "clr-thumbnail.jpg" next to this HTML, then use "./clr-thumbnail.jpg"
+//      c) Leave empty ""    to use the YouTube auto-thumbnail
+const CUSTOM_THUMBNAIL = "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=1600&q=85&auto=format&fit=crop";
+
+const CHANNEL_URL = "https://www.youtube.com/@nairuthidevelopers9868/videos";
+
+// Helper: returns the thumbnail to display (custom if set, else YouTube auto)
+const getThumbnail = (fallback) =>
+  CUSTOM_THUMBNAIL
+    || (FEATURED_VIDEO_ID ? `https://i.ytimg.com/vi/${FEATURED_VIDEO_ID}/maxresdefault.jpg` : fallback)
+    || fallback;
+
+function App() {
+  const [navOpen, setNavOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [activeProject, setActiveProject] = useState(0);
+  const [heroPlaying, setHeroPlaying] = useState(false);
+  const [walkPlaying, setWalkPlaying] = useState(false);
+  const [form, setForm] = useState({ name:"", email:"", phone:"", interest:"CLR Smart City", message:"" });
+  const [submitted, setSubmitted] = useState(false);
+
+  const playHero = (e) => { if (FEATURED_VIDEO_ID) { e.preventDefault(); setHeroPlaying(true); } };
+  const playWalk = (e) => { if (FEATURED_VIDEO_ID) { e.preventDefault(); setWalkPlaying(true); } };
+  // youtube-nocookie sometimes bypasses embed restrictions; origin must be set when serving over http(s)
+  const embedSrc = `https://www.youtube-nocookie.com/embed/${FEATURED_VIDEO_ID}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const navLinks = [
+    { label: "Home", href: "#home" },
+    { label: "About", href: "#about" },
+    { label: "Projects", href: "#projects" },
+    { label: "Services", href: "#services" },
+    { label: "Contact", href: "#contact" },
+  ];
+
+  const stats = [
+    { value: "15+", label: "Years of Excellence" },
+    { value: "20+", label: "Layouts Developed" },
+    { value: "2000+", label: "Happy Families" },
+    { value: "10+", label: "Awards & Recognitions" },
+  ];
+
+  const projects = [
+    { title: "CLR Smart City", tag: "Gated Villa Community", location: "Bellary, Karnataka", status: "Ongoing — Flagship",
+      desc: "A premium gated villa community designed for modern living. Smart infrastructure, lush green avenues, clubhouse, swimming pool, and 24/7 security in the heart of Bellary.",
+      img: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200&q=80&auto=format&fit=crop",
+      highlights: ["Smart gated community","Premium villa plots","Clubhouse & amenities","Wide BT roads & avenue plantation"] },
+    { title: "Delhi Public School — Kappagal Road", tag: "Institutional Development", location: "Kappagal Road, Bellary", status: "Completed",
+      desc: "Site development and institutional layout work for DPS on Kappagal Road — bringing world-class education infrastructure to Bellary.",
+      img: "https://images.unsplash.com/photo-1562774053-701939374585?w=1200&q=80&auto=format&fit=crop",
+      highlights: ["Institutional zoning","Wide approach roads","Landscaped campus surrounds","Strategic Kappagal Road location"] },
+    { title: "Nairuthi Greens", tag: "Residential Layout", location: "Bellary Outskirts", status: "Sold Out",
+      desc: "A well-planned residential layout with BMRDA-style approvals, parks, and underground utilities. Trusted by 200+ families.",
+      img: "https://images.unsplash.com/photo-1592595896616-c37162298647?w=1200&q=80&auto=format&fit=crop",
+      highlights: ["DTCP-compliant layout","Underground drainage","Parks & open spaces","Vaastu-aligned plots"] },
+    { title: "Nairuthi Heritage Enclave", tag: "Premium Plots", location: "Bellary", status: "Completed",
+      desc: "Heritage-inspired residential enclave with tree-lined streets, gated entry, and premium plot dimensions.",
+      img: "https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=1200&q=80&auto=format&fit=crop",
+      highlights: ["Gated entry","Tree-lined avenues","Premium plot sizes","Clear titles & approvals"] },
+  ];
+
+  const services = [
+    { icon: Compass, title: "Layout Development", desc: "End-to-end residential and commercial layout planning, approvals, and execution across Bellary and surrounding regions." },
+    { icon: Building2, title: "Gated Villa Communities", desc: "Modern gated communities with smart amenities, clubhouses, security, and thoughtfully landscaped open spaces." },
+    { icon: Home, title: "Plot Sales & Investment", desc: "DTCP-compliant plots with clear titles, ready-to-build infrastructure, and strong long-term appreciation." },
+    { icon: Trees, title: "Landscape & Infrastructure", desc: "Avenue plantation, underground utilities, BT roads, parks, and water management built to last decades." },
+    { icon: Award, title: "Institutional Development", desc: "Site planning and development for schools, campuses, and institutional buildings — including DPS Kappagal Road." },
+    { icon: Users, title: "Real Estate Consulting", desc: "15+ years of local expertise to guide you through land acquisition, approvals, and investment strategy in Bellary." },
+  ];
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setSubmitted(true);
+    setTimeout(() => setSubmitted(false), 5000);
+    setForm({ name:"", email:"", phone:"", interest:"CLR Smart City", message:"" });
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100">
+      {/* NAV */}
+      <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? "bg-slate-950/95 backdrop-blur-md shadow-2xl py-3" : "bg-transparent py-5"}`}>
+        <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
+          <a href="#home" className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-black text-lg shadow-lg shadow-amber-500/30">N</div>
+            <div className="leading-tight">
+              <div className="text-white font-bold tracking-wide text-lg">NAIRUTHI</div>
+              <div className="text-amber-400 text-[10px] uppercase tracking-[0.25em]">Developers · Bellary</div>
+            </div>
+          </a>
+          <div className="hidden md:flex items-center gap-8">
+            {navLinks.map((l) => (
+              <a key={l.label} href={l.href} className="text-sm font-medium text-slate-200 hover:text-amber-400 transition-colors relative group">
+                {l.label}
+                <span className="absolute -bottom-1 left-0 w-0 h-px bg-amber-400 group-hover:w-full transition-all duration-300"></span>
+              </a>
+            ))}
+            <a href="#contact" className="ml-2 px-5 py-2 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-semibold transition-all shadow-lg shadow-amber-500/20 hover:shadow-amber-400/40">Enquire Now</a>
+          </div>
+          <button className="md:hidden text-white" onClick={() => setNavOpen(!navOpen)} aria-label="Toggle menu">
+            {navOpen ? <X size={26} /> : <Menu size={26} />}
+          </button>
+        </div>
+        {navOpen && (
+          <div className="md:hidden bg-slate-950/95 border-t border-slate-800 px-6 py-6 flex flex-col gap-4">
+            {navLinks.map((l) => (
+              <a key={l.label} href={l.href} onClick={() => setNavOpen(false)} className="text-slate-200 hover:text-amber-400 py-2 border-b border-slate-800/60">{l.label}</a>
+            ))}
+            <a href="#contact" onClick={() => setNavOpen(false)} className="mt-2 px-5 py-3 rounded-full bg-amber-500 text-slate-950 text-center font-semibold">Enquire Now</a>
+          </div>
+        )}
+      </nav>
+
+      {/* HERO */}
+      <section id="home" className="relative min-h-screen flex items-center overflow-hidden pt-24">
+        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1920&q=80&auto=format&fit=crop')" }}></div>
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/85 to-slate-950/40"></div>
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/60 via-transparent to-slate-950"></div>
+
+        <div className="relative max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center py-20">
+          <div className="fade-in">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-medium tracking-wider uppercase mb-6">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+              Building Bellary Since 2010
+            </div>
+            <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-white leading-[1.05] tracking-tight">
+              Crafting <span className="bg-gradient-to-r from-amber-300 via-amber-400 to-amber-600 bg-clip-text text-transparent">Landmarks</span><br/>of Bellary.
+            </h1>
+            <p className="mt-6 text-lg text-slate-300 max-w-xl leading-relaxed">
+              From <span className="text-amber-400 font-semibold">CLR Smart City</span> — our flagship gated villa community — to <span className="text-amber-400 font-semibold">Delhi Public School, Kappagal Road</span>, we've built 20+ premium layouts over 15 years of trusted development.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-4">
+              <a href="#projects" className="group inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold transition-all shadow-xl shadow-amber-500/30">
+                Explore Projects <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform"/>
+              </a>
+              <a href="https://www.youtube.com/@nairuthidevelopers9868/videos" target="_blank" rel="noreferrer" className="group inline-flex items-center gap-2 px-7 py-3.5 rounded-full border border-slate-600 hover:border-amber-400 hover:text-amber-400 text-white font-semibold transition-all">
+                <PlayCircle size={20}/> Watch CLR Smart City
+              </a>
+            </div>
+            <div className="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-6">
+              {stats.map((s) => (
+                <div key={s.label} className="border-l-2 border-amber-500/60 pl-3">
+                  <div className="text-2xl md:text-3xl font-black text-white">{s.value}</div>
+                  <div className="text-xs text-slate-400 uppercase tracking-wider mt-1">{s.label}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="relative fade-in">
+            <div className="relative rounded-2xl overflow-hidden border border-amber-500/20 shadow-2xl shadow-amber-900/30 group">
+              {heroPlaying ? (
+                <div className="aspect-video bg-black">
+                  <iframe className="w-full h-full" src={embedSrc}
+                    title="Nairuthi Developers — CLR Smart City"
+                    frameBorder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen></iframe>
+                </div>
+              ) : (
+                <a href={CHANNEL_URL} target="_blank" rel="noreferrer" onClick={playHero} className="block relative cursor-pointer">
+                  <div className="aspect-video bg-slate-900 relative">
+                    <img
+                      src={getThumbnail("https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=1200&q=80&auto=format&fit=crop")}
+                      alt="CLR Smart City — Nairuthi Developers"
+                      className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity"
+                      onError={(e)=>{ e.currentTarget.src = "https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=1200&q=80&auto=format&fit=crop"; }}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent"></div>
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="w-20 h-20 rounded-full bg-amber-500/95 backdrop-blur flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform">
+                        <PlayCircle size={48} className="text-slate-950"/>
+                      </div>
+                    </div>
+                  </div>
+                </a>
+              )}
+              <div className="p-6 bg-slate-900/95 backdrop-blur">
+                <div className="text-amber-400 text-xs uppercase tracking-wider font-semibold">Latest Project</div>
+                <div className="text-white text-xl font-bold mt-1">CLR Smart City — Gated Villa Community</div>
+                <div className="text-slate-400 text-sm mt-1 flex items-center gap-1.5"><MapPin size={14}/> Bellary, Karnataka</div>
+              </div>
+            </div>
+            <div className="absolute -top-4 -right-4 px-4 py-2 bg-amber-500 text-slate-950 text-xs font-bold rounded-full shadow-xl rotate-3">NOW BOOKING</div>
+          </div>
+        </div>
+      </section>
+
+      {/* ABOUT */}
+      <section id="about" className="relative py-24 bg-slate-950">
+        <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-16 items-center">
+          <div className="relative">
+            <div className="absolute -top-6 -left-6 w-32 h-32 border border-amber-500/40 rounded-2xl"></div>
+            <img src="https://images.unsplash.com/photo-1572120360610-d971b9d7767c?w=1000&q=80&auto=format&fit=crop" alt="Nairuthi Developers" className="relative rounded-2xl shadow-2xl w-full"/>
+            <div className="absolute -bottom-6 -right-6 bg-amber-500 text-slate-950 p-6 rounded-2xl shadow-2xl">
+              <div className="text-4xl font-black">15+</div>
+              <div className="text-xs uppercase tracking-wider font-semibold mt-1">Years of<br/>Trust</div>
+            </div>
+          </div>
+          <div>
+            <div className="text-amber-400 text-xs uppercase tracking-[0.3em] font-semibold mb-3">About Nairuthi Developers</div>
+            <h2 className="text-4xl md:text-5xl font-black text-white leading-tight">
+              Bellary's most <span className="bg-gradient-to-r from-amber-300 to-amber-600 bg-clip-text text-transparent">trusted name</span> in layout development.
+            </h2>
+            <p className="mt-6 text-slate-300 leading-relaxed text-lg">
+              For over a decade and a half, Nairuthi Developers has shaped the skyline and streetscapes of Bellary. From thoughtfully planned residential layouts to institutional landmarks like Delhi Public School on Kappagal Road and our flagship CLR Smart City — we deliver projects that families and institutions trust for generations.
+            </p>
+            <div className="mt-8 space-y-3">
+              {["20+ successfully delivered layouts across Bellary","DTCP-compliant approvals & clear-title plots","Modern infrastructure: BT roads, UGD, water, power","On-time delivery backed by 15+ years of expertise"].map((point) => (
+                <div key={point} className="flex items-start gap-3">
+                  <CheckCircle2 size={20} className="text-amber-400 mt-0.5 flex-shrink-0"/>
+                  <span className="text-slate-200">{point}</span>
+                </div>
+              ))}
+            </div>
+            <div className="mt-10 flex gap-4">
+              <a href="#projects" className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold transition-all">View Our Work <ChevronRight size={18}/></a>
+              <a href="#contact" className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-slate-600 hover:border-amber-400 text-white font-semibold transition-all">Talk to Us</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* PROJECTS */}
+      <section id="projects" className="relative py-24 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <div className="text-amber-400 text-xs uppercase tracking-[0.3em] font-semibold mb-3">Our Portfolio</div>
+            <h2 className="text-4xl md:text-5xl font-black text-white">Projects that <span className="bg-gradient-to-r from-amber-300 to-amber-600 bg-clip-text text-transparent">define Bellary</span></h2>
+            <p className="mt-4 text-slate-400 text-lg">20+ layouts. 15 years. One commitment — building landmarks that last.</p>
+          </div>
+          <div className="grid md:grid-cols-5 gap-6 mb-12">
+            <div className="md:col-span-2 flex md:flex-col gap-3 overflow-x-auto md:overflow-visible">
+              {projects.map((p, i) => (
+                <button key={p.title} onClick={() => setActiveProject(i)} className={`text-left p-5 rounded-xl border transition-all flex-shrink-0 md:flex-shrink w-72 md:w-auto ${activeProject === i ? "bg-amber-500/10 border-amber-500/60 shadow-lg shadow-amber-500/10" : "bg-slate-900/50 border-slate-800 hover:border-slate-700"}`}>
+                  <div className={`text-xs uppercase tracking-wider font-semibold ${activeProject === i ? "text-amber-400" : "text-slate-500"}`}>{p.tag}</div>
+                  <div className="text-white font-bold text-lg mt-1">{p.title}</div>
+                  <div className="text-slate-400 text-sm mt-1 flex items-center gap-1"><MapPin size={12}/> {p.location}</div>
+                </button>
+              ))}
+            </div>
+            <div className="md:col-span-3">
+              <div className="relative rounded-2xl overflow-hidden border border-slate-800 shadow-2xl">
+                <div className="aspect-[4/3] md:aspect-[16/10] relative">
+                  <img src={projects[activeProject].img} alt={projects[activeProject].title} className="w-full h-full object-cover"/>
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
+                  <div className="absolute top-4 right-4 px-3 py-1.5 bg-amber-500 text-slate-950 text-xs font-bold rounded-full">{projects[activeProject].status}</div>
+                  <div className="absolute bottom-0 left-0 right-0 p-6">
+                    <div className="text-amber-400 text-xs uppercase tracking-wider font-semibold">{projects[activeProject].tag}</div>
+                    <div className="text-white text-2xl md:text-3xl font-black mt-1">{projects[activeProject].title}</div>
+                    <div className="text-slate-300 text-sm flex items-center gap-1 mt-1"><MapPin size={14}/> {projects[activeProject].location}</div>
+                  </div>
+                </div>
+                <div className="p-6 bg-slate-900">
+                  <p className="text-slate-300 leading-relaxed">{projects[activeProject].desc}</p>
+                  <div className="mt-5 grid grid-cols-2 gap-3">
+                    {projects[activeProject].highlights.map((h) => (
+                      <div key={h} className="flex items-center gap-2 text-sm text-slate-200">
+                        <CheckCircle2 size={16} className="text-amber-400 flex-shrink-0"/> {h}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="text-center mt-10">
+            <a href="https://www.youtube.com/@nairuthidevelopers9868/videos" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-7 py-3 rounded-full border border-amber-500/40 hover:bg-amber-500 hover:text-slate-950 text-amber-400 font-semibold transition-all">
+              <Youtube size={20}/> See all projects on YouTube
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* VIDEO SHOWCASE */}
+      <section id="videos" className="relative py-24 bg-slate-950 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-900/40 to-slate-950"></div>
+        <div className="relative max-w-7xl mx-auto px-6">
+          <div className="text-center max-w-3xl mx-auto mb-12">
+            <div className="text-amber-400 text-xs uppercase tracking-[0.3em] font-semibold mb-3">Walkthrough</div>
+            <h2 className="text-4xl md:text-5xl font-black text-white">Take a virtual tour of <span className="bg-gradient-to-r from-amber-300 to-amber-600 bg-clip-text text-transparent">CLR Smart City</span></h2>
+            <p className="mt-4 text-slate-400 text-lg">Press play to explore our flagship project and other developments — all in one place.</p>
+          </div>
+          <div className="relative rounded-2xl overflow-hidden border border-amber-500/20 shadow-2xl shadow-amber-900/40 max-w-5xl mx-auto">
+            {walkPlaying ? (
+              <div className="aspect-video bg-black">
+                <iframe className="w-full h-full" src={embedSrc}
+                  title="Nairuthi Developers — CLR Smart City Walkthrough"
+                  frameBorder="0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen></iframe>
+              </div>
+            ) : (
+              <a href={CHANNEL_URL} target="_blank" rel="noreferrer" onClick={playWalk} className="block group cursor-pointer">
+                <div className="aspect-video bg-black relative">
+                  <img
+                    src={getThumbnail("https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?w=1600&q=80&auto=format&fit=crop")}
+                    alt="CLR Smart City walkthrough"
+                    className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity"
+                    onError={(e)=>{ e.currentTarget.src = "https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?w=1600&q=80&auto=format&fit=crop"; }}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent"></div>
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="w-24 h-24 rounded-full bg-amber-500/95 backdrop-blur flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform">
+                      <PlayCircle size={56} className="text-slate-950"/>
+                    </div>
+                  </div>
+                  <div className="absolute bottom-0 left-0 right-0 p-6 text-left">
+                    <div className="text-amber-400 text-xs uppercase tracking-wider font-semibold">Featured Walkthrough</div>
+                    <div className="text-white text-2xl md:text-3xl font-black mt-1">CLR Smart City — Full Site Tour</div>
+                  </div>
+                </div>
+              </a>
+            )}
+          </div>
+          <div className="text-center mt-6 text-slate-500 text-sm">Click play to watch — videos play right on this page.</div>
+        </div>
+      </section>
+
+      {/* SERVICES */}
+      <section id="services" className="relative py-24 bg-slate-950">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <div className="text-amber-400 text-xs uppercase tracking-[0.3em] font-semibold mb-3">What We Do</div>
+            <h2 className="text-4xl md:text-5xl font-black text-white">Full-spectrum <span className="bg-gradient-to-r from-amber-300 to-amber-600 bg-clip-text text-transparent">real estate development</span></h2>
+            <p className="mt-4 text-slate-400 text-lg">From master planning to handover — every detail crafted in-house.</p>
+          </div>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {services.map((s) => {
+              const I = s.icon;
+              return (
+                <div key={s.title} className="group relative p-8 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-900/50 border border-slate-800 hover:border-amber-500/50 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-amber-900/20">
+                  <div className="w-14 h-14 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mb-5 group-hover:bg-amber-500 group-hover:border-amber-500 transition-all">
+                    <I size={26} className="text-amber-400 group-hover:text-slate-950 transition-colors"/>
+                  </div>
+                  <h3 className="text-xl font-bold text-white mb-2">{s.title}</h3>
+                  <p className="text-slate-400 leading-relaxed">{s.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA strip */}
+      <section className="relative py-16 bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 overflow-hidden">
+        <div className="absolute inset-0 opacity-10" style={{backgroundImage:"radial-gradient(circle at 50% 50%, white 1px, transparent 1px)", backgroundSize:"24px 24px"}}></div>
+        <div className="relative max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div>
+            <div className="text-slate-950 text-2xl md:text-3xl font-black">Ready to invest in Bellary's most promising layouts?</div>
+            <div className="text-slate-900/80 mt-2">Schedule a site visit to CLR Smart City today.</div>
+          </div>
+          <a href="#contact" className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-slate-950 hover:bg-slate-800 text-amber-400 font-bold transition-all shadow-2xl">Book Site Visit <ArrowRight size={18}/></a>
+        </div>
+      </section>
+
+      {/* CONTACT */}
+      <section id="contact" className="relative py-24 bg-slate-950">
+        <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12">
+          <div>
+            <div className="text-amber-400 text-xs uppercase tracking-[0.3em] font-semibold mb-3">Get in Touch</div>
+            <h2 className="text-4xl md:text-5xl font-black text-white leading-tight">Let's build your <span className="bg-gradient-to-r from-amber-300 to-amber-600 bg-clip-text text-transparent">next chapter</span> in Bellary.</h2>
+            <p className="mt-5 text-slate-300 leading-relaxed">Whether you're booking a plot at CLR Smart City, exploring investment opportunities, or planning a new project — our team is here to help.</p>
+            <div className="mt-10 space-y-5">
+              <ContactRow icon={MapPin} title="Office Address" lines={["Nairuthi Developers","Bellary, Karnataka — 583101"]}/>
+              <ContactRow icon={Phone} title="Call Us" lines={["+91 XXXXX XXXXX","Mon – Sat · 9:30 AM – 7:00 PM"]}/>
+              <ContactRow icon={Mail} title="Email" lines={["info@nairuthidevelopers.com"]}/>
+            </div>
+            <div className="mt-8 flex gap-3">
+              {[Facebook, Instagram, Youtube, Linkedin].map((I, i) => (
+                <a key={i} href="https://www.youtube.com/@nairuthidevelopers9868/videos" target="_blank" rel="noreferrer" className="w-11 h-11 rounded-full border border-slate-700 hover:border-amber-400 hover:bg-amber-500 hover:text-slate-950 text-slate-300 flex items-center justify-center transition-all"><I size={18}/></a>
+              ))}
+            </div>
+          </div>
+          <div className="bg-gradient-to-br from-slate-900 to-slate-900/50 border border-slate-800 rounded-2xl p-8 shadow-2xl">
+            {submitted ? (
+              <div className="h-full flex flex-col items-center justify-center text-center py-10">
+                <div className="w-16 h-16 rounded-full bg-amber-500/20 border border-amber-500/50 flex items-center justify-center mb-4">
+                  <CheckCircle2 size={32} className="text-amber-400"/>
+                </div>
+                <h3 className="text-2xl font-bold text-white">Thank you!</h3>
+                <p className="text-slate-300 mt-2 max-w-sm">We've received your enquiry. Our team will reach out within one business day.</p>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <h3 className="text-2xl font-bold text-white mb-2">Send us an enquiry</h3>
+                <Field label="Full Name" value={form.name} onChange={(v) => setForm({...form, name: v})} required/>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <Field label="Email" type="email" value={form.email} onChange={(v) => setForm({...form, email: v})} required/>
+                  <Field label="Phone" type="tel" value={form.phone} onChange={(v) => setForm({...form, phone: v})} required/>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Interested In</label>
+                  <select value={form.interest} onChange={(e) => setForm({...form, interest: e.target.value})} className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-lg px-4 py-3 text-white outline-none transition">
+                    <option>CLR Smart City</option><option>Residential Plot</option><option>Villa Booking</option><option>Institutional Project</option><option>General Enquiry</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Message</label>
+                  <textarea rows={4} value={form.message} onChange={(e) => setForm({...form, message: e.target.value})} className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-lg px-4 py-3 text-white outline-none transition resize-none" placeholder="Tell us about your requirements..."></textarea>
+                </div>
+                <button type="submit" className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition-all shadow-lg shadow-amber-500/30">Send Enquiry <Send size={16}/></button>
+                <p className="text-xs text-slate-500 text-center">We respect your privacy. Your details are never shared.</p>
+              </form>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer className="relative pt-16 pb-8 bg-slate-950 border-t border-slate-900">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="grid md:grid-cols-4 gap-10">
+            <div className="md:col-span-2">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-black">N</div>
+                <div>
+                  <div className="text-white font-bold text-lg">NAIRUTHI DEVELOPERS</div>
+                  <div className="text-amber-400 text-[10px] uppercase tracking-[0.25em]">Building Bellary Since 2010</div>
+                </div>
+              </div>
+              <p className="mt-5 text-slate-400 max-w-md leading-relaxed">A trusted name in layout development and gated communities in Bellary. 20+ landmark projects delivered with integrity and craftsmanship.</p>
+            </div>
+            <div>
+              <div className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Quick Links</div>
+              <div className="space-y-2">
+                {navLinks.map((l) => (<a key={l.label} href={l.href} className="block text-slate-400 hover:text-amber-400 text-sm transition-colors">{l.label}</a>))}
+              </div>
+            </div>
+            <div>
+              <div className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Contact</div>
+              <div className="space-y-3 text-sm text-slate-400">
+                <div className="flex items-start gap-2"><MapPin size={16} className="text-amber-400 mt-0.5"/> Bellary, Karnataka</div>
+                <div className="flex items-start gap-2"><Phone size={16} className="text-amber-400 mt-0.5"/> +91 XXXXX XXXXX</div>
+                <div className="flex items-start gap-2"><Mail size={16} className="text-amber-400 mt-0.5"/> info@nairuthidevelopers.com</div>
+              </div>
+            </div>
+          </div>
+          <div className="mt-12 pt-6 border-t border-slate-900 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="text-slate-500 text-sm">© 2026 Nairuthi Developers, Bellary. All rights reserved.</div>
+            <div className="text-slate-500 text-xs">Designed with craftsmanship · Built to last.</div>
+          </div>
+        </div>
+      </footer>
+
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<App/>);
+</script>
+</body>
+</html>
